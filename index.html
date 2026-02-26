@@ -1,0 +1,1654 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shift Auto Group – Vehicle Finder / Credit Pre-Approval</title>
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --card:#0f1620;
+      --muted:#93a4b5;
+      --text:#e7eef6;
+      --border:#1e2a38;
+      --emerald:#16a34a;
+      --emerald2:#22c55e;
+      --danger:#ef4444;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 22px;
+      --focus: 0 0 0 3px rgba(34,197,94,.25);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      padding:24px;
+      background: radial-gradient(1200px 500px at 50% -10%, rgba(34,197,94,.20), transparent 60%),
+                  radial-gradient(900px 500px at 15% 20%, rgba(59,130,246,.10), transparent 65%),
+                  radial-gradient(900px 500px at 80% 70%, rgba(168,85,247,.10), transparent 70%),
+                  var(--bg);
+      color:var(--text);
+    }
+    .card{
+      width:min(920px, 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      border:1px solid var(--border);
+      border-radius: calc(var(--radius) + 8px);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .header{
+      padding:22px 22px 14px;
+      border-bottom:1px solid rgba(255,255,255,.05);
+    }
+    .titleRow{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:14px;
+    }
+    h1{font-size:18px;margin:0}
+    .sub{font-size:12px;color:var(--muted)}
+    .stepMeta{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:10px;
+    }
+    .bar{height:8px;background:rgba(255,255,255,.06);border-radius:999px;overflow:hidden}
+    .bar > div{height:100%;background:linear-gradient(90deg,var(--emerald),var(--emerald2));width:0%;transition:width .25s ease}
+    .dots{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin-top:10px}
+    .dot{height:6px;border-radius:999px;background:rgba(255,255,255,.06)}
+    .dot.done{background:rgba(34,197,94,.9)}
+    .dot.active{background:rgba(34,197,94,.45)}
+    .content{padding:22px}
+    .error{
+      display:none;
+      background:rgba(239,68,68,.12);
+      border:1px solid rgba(239,68,68,.35);
+      color:#fecaca;
+      padding:12px 14px;
+      border-radius:18px;
+      margin-bottom:14px;
+      font-size:14px;
+    }
+    .screen{display:none;animation:fade .18s ease}
+    .screen.active{display:block}
+    @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    h2{margin:0 0 6px;font-size:18px}
+    p.helper{margin:0 0 18px;color:var(--muted);font-size:13px;line-height:1.35}
+    .grid2{display:grid;grid-template-columns:1fr;gap:12px}
+    @media (min-width:720px){.grid2{grid-template-columns:1fr 1fr}}
+    label{font-size:12px;color:var(--muted);display:block;margin:0 0 6px}
+    input[type="text"], input[type="email"], input[type="tel"], input[type="date"], textarea, select{
+      width:100%;
+      border-radius:18px;
+      padding:12px 12px;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.03);
+      color:var(--text);
+      outline:none;
+    }
+    input:focus, textarea:focus, select:focus{box-shadow:var(--focus);border-color:rgba(34,197,94,.6)}
+    textarea{min-height:120px;resize:vertical}
+    .preview{
+      margin-top:12px;
+      border:1px solid rgba(255,255,255,.07);
+      background:rgba(255,255,255,.03);
+      border-radius:18px;
+      padding:12px;
+    }
+    .preview .name{font-weight:700}
+    .preview .meta{color:var(--muted);font-size:13px;margin-top:6px}
+    .optGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    @media (min-width:720px){.optGrid.cols4{grid-template-columns:repeat(4,1fr)} .optGrid.cols3{grid-template-columns:repeat(3,1fr)}}
+    .opt{
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.02);
+      border-radius:var(--radius);
+      padding:12px;
+      cursor:pointer;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease, background .12s ease;
+      user-select:none;
+    }
+    .opt:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(0,0,0,.25)}
+    .opt .icon{
+      height:40px;width:40px;
+      border-radius:14px;
+      display:grid;place-items:center;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.06);
+    }
+    .opt .label{font-weight:700;font-size:14px;line-height:1.1}
+    .opt .sub{font-size:12px;color:var(--muted);margin-top:2px}
+    .opt.on{border-color:rgba(34,197,94,.8);background:rgba(34,197,94,.08)}
+    .opt.on .icon{background:rgba(34,197,94,.9);border-color:rgba(34,197,94,.7)}
+    .opt.on .icon svg{color:white}
+    .opt .check{margin-left:auto;opacity:0;transition:opacity .12s ease}
+    .opt.on .check{opacity:1}
+    .colorDot{height:18px;width:18px;border-radius:999px;border:1px solid rgba(255,255,255,.18)}
+    .rangeBox{border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);border-radius:var(--radius);padding:14px}
+    .rangeTop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+    .rangeTop .lbl{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px}
+    .rangeTop .val{color:var(--muted);font-size:13px}
+    .nav{
+      margin-top:18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    button{
+      border:0;
+      border-radius:18px;
+      padding:12px 14px;
+      font-weight:700;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      color:var(--text);
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+    }
+    button.secondary{background:transparent}
+    button.primary{background:rgba(255,255,255,.08)}
+    button.primary.ready{
+      background:linear-gradient(90deg,var(--emerald),var(--emerald2));
+      border-color:rgba(34,197,94,.55);
+    }
+    button:disabled{opacity:.45;cursor:not-allowed}
+    .thanks{text-align:center;padding:18px 0 8px}
+    .badge{
+      width:56px;height:56px;margin:0 auto 12px;
+      border-radius:22px;
+      background:linear-gradient(135deg,var(--emerald),var(--emerald2));
+      display:grid;place-items:center;
+      box-shadow:0 12px 28px rgba(34,197,94,.25);
+    }
+    .fine{margin-top:16px;font-size:12px;color:var(--muted)}
+    .srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}
+    svg{width:18px;height:18px;color:currentColor}
+
+    /* Dual slider like screenshot */
+    .dualWrap{position:relative;padding:6px 2px 2px}
+    .dualTrack{
+      position:relative;height:8px;border-radius:999px;
+      background:rgba(255,255,255,.10);
+      overflow:hidden;margin:10px 6px 2px;
+    }
+    .dualFill{
+      position:absolute;top:0;height:100%;
+      left:0;width:0;
+      background: rgba(239,68,68,.95);
+      border-radius:999px;
+    }
+    .dualRanges{position:relative;height:32px;margin-top:-18px;display:block}
+    .dualRanges input[type="range"]{
+      position:absolute;left:0;right:0;top:0;width:100%;
+      background:transparent;
+      -webkit-appearance:none;appearance:none;
+      pointer-events:none;height:32px;margin:0;
+    }
+    .dualRanges input[type="range"]::-webkit-slider-runnable-track{height:8px;background:transparent;border:none}
+    .dualRanges input[type="range"]::-moz-range-track{height:8px;background:transparent;border:none}
+    .dualRanges input[type="range"]::-webkit-slider-thumb{
+      -webkit-appearance:none;appearance:none;
+      pointer-events:auto;height:24px;width:24px;border-radius:999px;
+      background:#0f1620;border:3px solid rgba(239,68,68,.95);
+      box-shadow:0 10px 18px rgba(0,0,0,.35);
+      margin-top:-8px;
+    }
+    .dualRanges input[type="range"]::-moz-range-thumb{
+      pointer-events:auto;height:24px;width:24px;border-radius:999px;
+      background:#0f1620;border:3px solid rgba(239,68,68,.95);
+      box-shadow:0 10px 18px rgba(0,0,0,.35);
+    }
+
+    .summaryBox{
+      margin:14px auto 0;max-width:720px;text-align:left;
+      border:1px solid rgba(255,255,255,.07);
+      background:rgba(255,255,255,.03);
+      border-radius:18px;padding:12px;overflow:auto;
+    }
+    .summaryBox pre{
+      margin:0;white-space:pre-wrap;word-break:break-word;
+      color:rgba(231,238,246,.95);font-size:13px;line-height:1.35;
+    }
+    .linkRow{margin-top:12px;font-size:13px;color:var(--muted)}
+    .linkRow a{color:rgba(34,197,94,.95);text-decoration:none;font-weight:800}
+    .linkRow a:hover{text-decoration:underline}
+
+    .softNote{
+      margin:10px 0 14px;
+      border:1px solid rgba(34,197,94,.25);
+      background:rgba(34,197,94,.06);
+      color:rgba(231,238,246,.92);
+      border-radius:18px;
+      padding:10px 12px;
+      font-size:13px;
+      line-height:1.35;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card" role="application" aria-label="Multi-step form">
+    <div class="header">
+      <div class="titleRow">
+        <h1 id="appTitle">Shift Auto Group</h1>
+        <div class="sub" id="appSub">Choose an option</div>
+      </div>
+
+      <div class="stepMeta">
+        <div id="stepLabel">Step 1 of 1</div>
+        <div id="pctLabel">0%</div>
+      </div>
+
+      <div class="bar" aria-hidden="true"><div id="progressBar"></div></div>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+    </div>
+
+    <div class="content">
+      <div class="error" id="errorBox" role="alert">Please, choose at least one</div>
+
+      <!-- =========================
+           LANDING (mode chooser)
+           ========================= -->
+      <section class="screen active" data-mode="landing" data-step="0" aria-labelledby="landingTitle">
+        <h2 id="landingTitle">What do you want to do today?</h2>
+        <p class="helper">Choose one option. You can also share a direct link to Credit Pre-Approval.</p>
+
+        <div class="optGrid cols2" id="landingGrid"></div>
+
+        <div class="preview" aria-live="polite">
+          <div class="name">Direct links</div>
+          <div class="meta">
+            Vehicle Finder: <span style="color:rgba(231,238,246,.92)"><b>/</b></span><br/>
+            Credit Pre-Approval: <span style="color:rgba(231,238,246,.92)"><b>/?mode=credit</b></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================
+           VEHICLE FLOW (your original screens)
+           ========================= -->
+
+      <!-- VEH SCREEN 1 (original SCREEN 1) -->
+      <section class="screen" data-mode="vehicle" data-step="0" aria-labelledby="s1Title">
+        <h2 id="s1Title">Tell me about yourself</h2>
+        <p class="helper">Fill out your contact details. The next arrow becomes available once all fields are filled.</p>
+
+        <div class="grid2">
+          <div>
+            <label for="firstName">First name</label>
+            <input id="firstName" type="text" autocomplete="given-name" placeholder="John" />
+          </div>
+          <div>
+            <label for="lastName">Last name</label>
+            <input id="lastName" type="text" autocomplete="family-name" placeholder="Doe" />
+          </div>
+        </div>
+
+        <div class="grid2" style="margin-top:12px">
+          <div>
+            <label for="phone">Phone</label>
+            <input id="phone" type="tel" autocomplete="tel" placeholder="(555) 555-5555" />
+          </div>
+          <div>
+            <label for="email">Email</label>
+            <input id="email" type="email" autocomplete="email" placeholder="john@email.com" />
+          </div>
+        </div>
+
+        <div class="preview" aria-live="polite">
+          <div class="name" id="previewName">First Last</div>
+          <div class="meta" id="previewMeta">Phone • Email</div>
+        </div>
+
+        <div class="nav" style="justify-content:flex-end">
+          <button class="primary" id="nextBtn0" type="button" aria-label="Next">Next <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <!-- VEH SCREEN 2 -->
+      <section class="screen" data-mode="vehicle" data-step="1" aria-labelledby="s2Title">
+        <h2 id="s2Title">What do you need the vehicle for?</h2>
+        <p class="helper">Select at least one. Multiple selections allowed.</p>
+
+        <div class="optGrid cols4" id="useCaseGrid"></div>
+
+        <div class="nav">
+          <button class="secondary" id="prevBtn1" type="button">← Previous</button>
+          <button class="primary" id="nextBtn1" type="button">Next →</button>
+        </div>
+      </section>
+
+      <!-- VEH SCREEN 3 -->
+      <section class="screen" data-mode="vehicle" data-step="2" aria-labelledby="s3Title">
+        <h2 id="s3Title">I&apos;m looking for…</h2>
+        <p class="helper">Select at least one body style. Multiple selections allowed.</p>
+
+        <div class="optGrid cols4" id="bodyTypeGrid"></div>
+
+        <div class="nav">
+          <button class="secondary" id="prevBtn2" type="button">← Previous</button>
+          <button class="primary" id="nextBtn2" type="button">Next →</button>
+        </div>
+      </section>
+
+      <!-- VEH SCREEN 4 -->
+      <section class="screen" data-mode="vehicle" data-step="3" aria-labelledby="s4Title">
+        <h2 id="s4Title">Make &amp; Model</h2>
+        <p class="helper">Models update based on make, so you can’t choose an invalid combo.</p>
+
+        <div class="grid2">
+          <div>
+            <label for="make">Make</label>
+            <select id="make">
+              <option value="">Choose a make</option>
+            </select>
+          </div>
+          <div>
+            <label for="model">Model</label>
+            <select id="model" disabled>
+              <option value="">Select make first</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="nav">
+          <button class="secondary" id="prevBtn3" type="button">← Previous</button>
+          <button class="primary" id="nextBtn3" type="button">Next →</button>
+        </div>
+      </section>
+
+      <!-- VEH SCREEN 5 -->
+      <section class="screen" data-mode="vehicle" data-step="4" aria-labelledby="s5Title">
+        <h2 id="s5Title">Vehicle age, mileage &amp; budget</h2>
+        <p class="helper">Adjust ranges. This screen always allows next (ranges have defaults).</p>
+
+        <div class="rangeBox">
+          <div class="rangeTop">
+            <div class="lbl">📅 Vehicle age</div>
+            <div class="val" id="yearVal">2010 – 2026</div>
+          </div>
+          <div class="dualWrap">
+            <div class="dualTrack" aria-hidden="true"><div class="dualFill" id="yearFill"></div></div>
+            <div class="dualRanges">
+              <label class="srOnly" for="yearMin">Year min</label>
+              <input id="yearMin" type="range" min="2010" max="2026" step="1" />
+              <label class="srOnly" for="yearMax">Year max</label>
+              <input id="yearMax" type="range" min="2010" max="2026" step="1" />
+            </div>
+          </div>
+          <div class="fine">Tip: left slider = min year, right slider = max year.</div>
+        </div>
+
+        <div class="rangeBox" style="margin-top:12px">
+          <div class="rangeTop">
+            <div class="lbl">⛽ Mileage</div>
+            <div class="val" id="mileVal">0 – 300,000 km</div>
+          </div>
+          <div class="dualWrap">
+            <div class="dualTrack" aria-hidden="true"><div class="dualFill" id="mileFill"></div></div>
+            <div class="dualRanges">
+              <label class="srOnly" for="mileMin">Mileage min</label>
+              <input id="mileMin" type="range" min="0" max="300000" step="5000" />
+              <label class="srOnly" for="mileMax">Mileage max</label>
+              <input id="mileMax" type="range" min="0" max="300000" step="5000" />
+            </div>
+          </div>
+        </div>
+
+        <div class="rangeBox" style="margin-top:12px">
+          <div class="rangeTop">
+            <div class="lbl">💵 Budget</div>
+            <div class="val" id="budgetVal">$5,000 – $100,000</div>
+          </div>
+          <div class="dualWrap">
+            <div class="dualTrack" aria-hidden="true"><div class="dualFill" id="budgetFill"></div></div>
+            <div class="dualRanges">
+              <label class="srOnly" for="budgetMin">Budget min</label>
+              <input id="budgetMin" type="range" min="5000" max="100000" step="500" />
+              <label class="srOnly" for="budgetMax">Budget max</label>
+              <input id="budgetMax" type="range" min="5000" max="100000" step="500" />
+            </div>
+          </div>
+        </div>
+
+        <div class="nav">
+          <button class="secondary" id="prevBtn4" type="button">← Previous</button>
+          <button class="primary" id="nextBtn4" type="button">Next →</button>
+        </div>
+      </section>
+
+      <!-- VEH SCREEN 6 -->
+      <section class="screen" data-mode="vehicle" data-step="5" aria-labelledby="s6Title">
+        <h2 id="s6Title">Transmission &amp; drivetrain</h2>
+        <p class="helper">Select at least one transmission AND at least one drivetrain.</p>
+
+        <div style="margin-bottom:12px;font-weight:700;font-size:13px;color:var(--muted)">Transmission</div>
+        <div class="optGrid cols4" id="transGrid"></div>
+
+        <div style="margin:16px 0 12px;font-weight:700;font-size:13px;color:var(--muted)">Drivetrain</div>
+        <div class="optGrid cols4" id="driveGrid"></div>
+
+        <div class="nav">
+          <button class="secondary" id="prevBtn5" type="button">← Previous</button>
+          <button class="primary" id="nextBtn5" type="button">Next →</button>
+        </div>
+      </section>
+
+      <!-- VEH SCREEN 7 -->
+      <section class="screen" data-mode="vehicle" data-step="6" aria-labelledby="s7Title">
+        <h2 id="s7Title">Exterior color &amp; interior</h2>
+        <p class="helper">Select at least one exterior color and at least one interior material.</p>
+
+        <div style="margin-bottom:12px;font-weight:700;font-size:13px;color:var(--muted)">Exterior color</div>
+        <div class="optGrid cols4" id="colorGrid"></div>
+
+        <div style="margin:16px 0 12px;font-weight:700;font-size:13px;color:var(--muted)">Interior</div>
+        <div class="optGrid" style="grid-template-columns:repeat(2,1fr)" id="interiorGrid"></div>
+
+        <div class="nav">
+          <button class="secondary" id="prevBtn6" type="button">← Previous</button>
+          <button class="primary" id="nextBtn6" type="button">Next →</button>
+        </div>
+      </section>
+
+      <!-- VEH SCREEN 8 -->
+      <section class="screen" data-mode="vehicle" data-step="7" aria-labelledby="s8Title">
+        <h2 id="s8Title">Additional options</h2>
+        <p class="helper">Select at least one additional option.</p>
+
+        <div class="optGrid cols3" id="addonGrid"></div>
+
+        <div class="nav">
+          <button class="secondary" id="prevBtn7" type="button">← Previous</button>
+          <button class="primary" id="nextBtn7" type="button">Next →</button>
+        </div>
+      </section>
+
+      <!-- VEH SCREEN 9 -->
+      <section class="screen" data-mode="vehicle" data-step="8" aria-labelledby="s9Title">
+        <h2 id="s9Title">What else should the vehicle have?</h2>
+        <p class="helper">Optional: add any extra preferences.</p>
+
+        <div>
+          <label for="notes">Notes</label>
+          <textarea id="notes" placeholder="Example: must have Apple CarPlay, prefer no accidents…"></textarea>
+        </div>
+
+        <div class="nav">
+          <button class="secondary" id="prevBtn8" type="button">← Previous</button>
+          <button class="primary ready" id="submitBtn" type="button">Submit</button>
+        </div>
+      </section>
+
+      <!-- VEH SCREEN 10 (THANK YOU + summary + credit CTA) -->
+      <section class="screen" data-mode="vehicle" data-step="9" aria-labelledby="s10Title">
+        <div class="thanks">
+          <div class="badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17l-5-5" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h2 id="s10Title">Thanks for your time</h2>
+          <p class="helper" style="margin-top:8px">
+            You have successfully submitted the form. We will contact you as soon as we find something that will meet your criteria.
+          </p>
+
+          <div class="summaryBox" id="summaryBox">
+            <pre id="summaryText"></pre>
+          </div>
+
+          <div class="softNote" style="text-align:left; max-width:720px; margin:12px auto 0;">
+            Want to speed things up? Get a <b>Credit Pre-Approval</b> first.<br/>
+            ✅ <b>This won’t affect your credit score</b> (soft check / pre-qualification).
+          </div>
+
+          <div class="nav" style="max-width:720px; margin:12px auto 0; justify-content:space-between;">
+            <button class="secondary" id="restartBtn" type="button">Start over</button>
+            <button class="primary ready" id="goCreditBtn" type="button">Get Pre-Approved →</button>
+          </div>
+
+          <div class="linkRow">
+            Take a look at new arrivals:
+            <a href="https://www.shiftautogroup.com/vehicles?" target="_blank" rel="noopener noreferrer">shiftautogroup.com/vehicles</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================
+           CREDIT FLOW (new)
+           ========================= -->
+
+      <!-- CREDIT 1 -->
+      <section class="screen" data-mode="credit" data-step="0" aria-labelledby="c1Title">
+        <h2 id="c1Title">Credit Pre-Approval</h2>
+        <p class="helper">Fill your details. You can submit this form even if you’re still shopping.</p>
+        <div class="softNote">
+          ✅ <b>This won’t affect your credit score</b> (soft check / pre-qualification).
+        </div>
+
+        <div class="grid2">
+          <div>
+            <label for="cFirst">First name</label>
+            <input id="cFirst" type="text" autocomplete="given-name" placeholder="John" />
+          </div>
+          <div>
+            <label for="cLast">Last name</label>
+            <input id="cLast" type="text" autocomplete="family-name" placeholder="Doe" />
+          </div>
+        </div>
+
+        <div class="grid2" style="margin-top:12px">
+          <div>
+            <label for="cPhone">Phone</label>
+            <input id="cPhone" type="tel" autocomplete="tel" placeholder="(555) 555-5555" />
+          </div>
+          <div>
+            <label for="cEmail">Email</label>
+            <input id="cEmail" type="email" autocomplete="email" placeholder="john@email.com" />
+          </div>
+        </div>
+
+        <div class="grid2" style="margin-top:12px">
+          <div>
+            <label for="cDob">Date of birth</label>
+            <input id="cDob" type="date" autocomplete="bday" />
+          </div>
+          <div>
+            <label for="cBudget">Monthly budget (optional)</label>
+            <input id="cBudget" type="text" placeholder="$ / month" />
+          </div>
+        </div>
+
+        <div class="nav">
+          <button class="secondary" id="creditBack0" type="button">← Back</button>
+          <button class="primary" id="creditNext0" type="button">Next →</button>
+        </div>
+      </section>
+
+      <!-- CREDIT 2 -->
+      <section class="screen" data-mode="credit" data-step="1" aria-labelledby="c2Title">
+        <h2 id="c2Title">Address</h2>
+        <p class="helper">Current address details.</p>
+
+        <div class="grid2">
+          <div>
+            <label for="cAddr">Address</label>
+            <input id="cAddr" type="text" autocomplete="street-address" placeholder="Street address" />
+          </div>
+          <div>
+            <label for="cCity">City</label>
+            <input id="cCity" type="text" autocomplete="address-level2" placeholder="City" />
+          </div>
+        </div>
+
+        <div class="grid2" style="margin-top:12px">
+          <div>
+            <label for="cProv">Province</label>
+            <select id="cProv" autocomplete="address-level1">
+              <option value="">Select</option>
+              <option>AB</option><option>BC</option><option>MB</option><option>NB</option><option>NL</option>
+              <option>NS</option><option>NT</option><option>NU</option><option>ON</option><option>PE</option>
+              <option>QC</option><option>SK</option><option>YT</option>
+            </select>
+          </div>
+          <div>
+            <label for="cPostal">Postal code</label>
+            <input id="cPostal" type="text" autocomplete="postal-code" placeholder="A1A 1A1" />
+          </div>
+        </div>
+
+        <div class="nav">
+          <button class="secondary" id="creditPrev1" type="button">← Previous</button>
+          <button class="primary" id="creditNext1" type="button">Next →</button>
+        </div>
+      </section>
+
+      <!-- CREDIT 3 -->
+      <section class="screen" data-mode="credit" data-step="2" aria-labelledby="c3Title">
+        <h2 id="c3Title">Employment & Income</h2>
+        <p class="helper">Basic employment info.</p>
+
+        <div class="grid2">
+          <div>
+            <label for="cEmployer">Employer</label>
+            <input id="cEmployer" type="text" placeholder="Company name" />
+          </div>
+          <div>
+            <label for="cPosition">Position</label>
+            <input id="cPosition" type="text" placeholder="Job title" />
+          </div>
+        </div>
+
+        <div class="grid2" style="margin-top:12px">
+          <div>
+            <label for="cIncome">Income (monthly gross)</label>
+            <input id="cIncome" type="text" placeholder="$ / month" />
+          </div>
+          <div>
+            <label for="cJobLen">Time at job</label>
+            <select id="cJobLen">
+              <option value="">Select</option>
+              <option>Less than 1 year</option>
+              <option>1–2 years</option>
+              <option>2–5 years</option>
+              <option>5+ years</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="nav">
+          <button class="secondary" id="creditPrev2" type="button">← Previous</button>
+          <button class="primary" id="creditNext2" type="button">Next →</button>
+        </div>
+      </section>
+
+      <!-- CREDIT 4 -->
+      <section class="screen" data-mode="credit" data-step="3" aria-labelledby="c4Title">
+        <h2 id="c4Title">Vehicle (optional)</h2>
+        <p class="helper">If you already know what you want, add it here.</p>
+
+        <div class="grid2">
+          <div>
+            <label for="cVehicle">Vehicle of interest & stock #</label>
+            <input id="cVehicle" type="text" placeholder="e.g., 2018 Honda Civic • Stock #12345" />
+          </div>
+          <div>
+            <label for="cDown">Down payment</label>
+            <input id="cDown" type="text" placeholder="$" />
+          </div>
+        </div>
+
+        <div class="grid2" style="margin-top:12px">
+          <div>
+            <label for="cTrade">Trade-in</label>
+            <input id="cTrade" type="text" placeholder="Year/Make/Model (optional)" />
+          </div>
+          <div>
+            <label for="cCosigner">Co-signer available?</label>
+            <select id="cCosigner">
+              <option value="">Select</option>
+              <option>Yes</option>
+              <option>No</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="nav">
+          <button class="secondary" id="creditPrev3" type="button">← Previous</button>
+          <button class="primary" id="creditNext3" type="button">Next →</button>
+        </div>
+      </section>
+
+      <!-- CREDIT 5 (submit) -->
+      <section class="screen" data-mode="credit" data-step="4" aria-labelledby="c5Title">
+        <h2 id="c5Title">Authorization</h2>
+        <p class="helper">Confirm and submit.</p>
+
+        <div class="softNote">
+          ✅ <b>This won’t affect your credit score</b> (soft check / pre-qualification).
+        </div>
+
+        <div class="grid2">
+          <div>
+            <label for="cAuthDate">Date</label>
+            <input id="cAuthDate" type="date" />
+          </div>
+          <div>
+            <label for="cSign">Signature (type full name)</label>
+            <input id="cSign" type="text" placeholder="Type your full legal name" />
+          </div>
+        </div>
+
+        <div class="grid2" style="margin-top:12px">
+          <div>
+            <label for="cNotes">Notes (optional)</label>
+            <textarea id="cNotes" placeholder="Anything else we should know…"></textarea>
+          </div>
+          <div>
+            <label>Consent</label>
+            <div class="preview" style="margin-top:0">
+              <label style="display:flex;gap:10px;align-items:flex-start;color:rgba(231,238,246,.92);font-size:13px;margin:0">
+                <input id="cConsent" type="checkbox" style="width:18px;height:18px;margin-top:2px;accent-color:var(--emerald2)" />
+                <span>I confirm the information is correct and I authorize the dealership/lender to process this pre-approval request.</span>
+              </label>
+              <div class="fine">You can request a copy of your application and disclosures.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav">
+          <button class="secondary" id="creditPrev4" type="button">← Previous</button>
+          <button class="primary ready" id="creditSubmit" type="button">Submit</button>
+        </div>
+      </section>
+
+      <!-- CREDIT THANK YOU -->
+      <section class="screen" data-mode="credit" data-step="5" aria-labelledby="cThanksTitle">
+        <div class="thanks">
+          <div class="badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17l-5-5" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h2 id="cThanksTitle">Pre-Approval Request Sent</h2>
+          <p class="helper" style="margin-top:8px">
+            Thank you! We’ll review your request and contact you shortly.
+          </p>
+
+          <div class="summaryBox">
+            <pre id="creditSummaryText"></pre>
+          </div>
+
+          <div class="nav" style="justify-content:space-between; max-width:720px; margin:12px auto 0;">
+            <button class="secondary" id="creditRestart" type="button">Start over</button>
+            <button class="primary ready" id="backToLanding" type="button">Back to home →</button>
+          </div>
+
+          <div class="linkRow">
+            Browse inventory:
+            <a href="https://www.shiftautogroup.com/vehicles?" target="_blank" rel="noopener noreferrer">shiftautogroup.com/vehicles</a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    // =============================
+    // CONFIG
+    // =============================
+    const GOOGLE_WEB_APP_URL = "    https://script.google.com/macros/s/AKfycby53NXSdVCVyLGwJqeFZ-p-3HwfzJAwmhJ3Fu8oWSQeOYdo4gfcUthBeSFdY2PDt5Xx/exec";
+    const THIS_YEAR = new Date().getFullYear();
+
+    // URL mode: ?mode=credit  or default landing
+    const url = new URL(window.location.href);
+    const initialMode = (url.searchParams.get("mode") || "").toLowerCase(); // credit | vehicle | ""
+    let mode = initialMode === "credit" ? "credit" : (initialMode === "vehicle" ? "vehicle" : "landing");
+
+    // Inline SVG icons
+    const icons = {
+      users: () => `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 11c1.66 0 3-1.57 3-3.5S17.66 4 16 4s-3 1.57-3 3.5S14.34 11 16 11Z" stroke="currentColor" stroke-width="2"/><path d="M8 11c1.66 0 3-1.57 3-3.5S9.66 4 8 4 5 5.57 5 7.5 6.34 11 8 11Z" stroke="currentColor" stroke-width="2"/><path d="M3 20c0-3 2.5-5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M21 20c0-3-2.5-5-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 15c1.2-.7 2.6-1 4-1s2.8.3 4 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+      sparkles: () => `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2l1.4 4.2L18 8l-4.6 1.8L12 14l-1.4-4.2L6 8l4.6-1.8L12 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 14l.9 2.6L9 18l-3.1 1.4L5 22l-.9-2.6L1 18l3.1-1.4L5 14Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
+      briefcase: () => `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="2"/><path d="M4 7h16a2 2 0 0 1 2 2v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="2"/><path d="M2 13h20" stroke="currentColor" stroke-width="2"/></svg>`,
+      car: () => `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 16V12l2-5h14l2 5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M5 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm14 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z" stroke="currentColor" stroke-width="2"/><path d="M3 16h18" stroke="currentColor" stroke-width="2"/></svg>`,
+      shield: () => `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2l8 4v6c0 6-4 10-8 10S4 18 4 12V6l8-4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
+      mountain: () => `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 20l7-12 4 6 2-3 5 9H3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
+      settings: () => `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="currentColor" stroke-width="2"/></svg>`,
+      radar: () => `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22a10 10 0 1 0-10-10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 18a6 6 0 1 0-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 14a2 2 0 1 0-2-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+      flame: () => `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2s4 4 4 9a4 4 0 0 1-8 0c0-3 2-5 2-7 0 0 0 2 2 4 0-3 0-6 0-6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 13a5 5 0 0 0 10 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+      sun: () => `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5 5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+      lanes: () => `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 3v18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 3v18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 3v4m0 4v4m0 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+      sofa: () => `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 12V9a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3" stroke="currentColor" stroke-width="2"/><path d="M3 12h18v6H3v-6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 18v2M19 18v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+      wheel: () => `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2" stroke="currentColor" stroke-width="2"/></svg>`,
+      home: () => `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 10.5L12 3l9 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 9.8V21h14V9.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+    };
+
+    // Vehicle data
+    const MAKE_MODEL = {
+      "Acura": ["ILX","TLX","RLX","Integra","RDX","MDX"],
+      "Audi": ["A3","A4","A5","A6","Q3","Q5","Q7","Q8","e-tron"],
+      "BMW": ["2 Series","3 Series","4 Series","5 Series","X1","X3","X5","X7","i4","iX"],
+      "Buick": ["Encore","Encore GX","Envision","Enclave","LaCrosse"],
+      "Cadillac": ["CT4","CT5","XT4","XT5","XT6","Escalade"],
+      "Chevrolet": ["Spark","Cruze","Malibu","Impala","Trax","Equinox","Blazer","Traverse","Tahoe","Suburban","Silverado 1500","Colorado"],
+      "Chrysler": ["200","300","Pacifica","Voyager"],
+      "Dodge": ["Charger","Challenger","Durango","Journey","Grand Caravan"],
+      "Ford": ["Fiesta","Focus","Fusion","Escape","Edge","Explorer","Bronco","Mustang","F-150","Ranger"],
+      "GMC": ["Terrain","Acadia","Yukon","Yukon XL","Canyon","Sierra 1500"],
+      "Honda": ["Civic","Accord","CR-V","HR-V","Pilot","Ridgeline","Odyssey"],
+      "Hyundai": ["Elantra","Sonata","Kona","Tucson","Santa Fe","Palisade","Ioniq 5"],
+      "Infiniti": ["Q50","Q60","QX50","QX55","QX60","QX80"],
+      "Jeep": ["Compass","Cherokee","Grand Cherokee","Wrangler","Gladiator","Renegade"],
+      "Kia": ["Forte","K5","Soul","Seltos","Sportage","Sorento","Telluride"],
+      "Lexus": ["IS","ES","GS","LS","UX","NX","RX","GX","LX"],
+      "Lincoln": ["Corsair","Nautilus","Aviator","Navigator","MKZ"],
+      "Mazda": ["Mazda3","Mazda6","CX-3","CX-30","CX-5","CX-50","CX-9","CX-90","MX-5 Miata"],
+      "Mercedes-Benz": ["A-Class","C-Class","E-Class","S-Class","CLA","GLA","GLB","GLC","GLE","GLS"],
+      "MINI": ["Cooper","Cooper S","Countryman","Clubman"],
+      "Mitsubishi": ["Mirage","Lancer","Outlander","Outlander Sport","Eclipse Cross","RVR"],
+      "Nissan": ["Sentra","Altima","Maxima","Versa","Rogue","Murano","Pathfinder","Armada","Frontier","Titan"],
+      "RAM": ["1500","2500","3500","ProMaster","ProMaster City"],
+      "Subaru": ["Impreza","Legacy","Crosstrek","Forester","Outback","Ascent","WRX"],
+      "Toyota": ["Corolla","Camry","Prius","Avalon","RAV4","Highlander","4Runner","Sequoia","Tacoma","Tundra","Sienna"],
+      "Volkswagen": ["Jetta","Passat","Golf","GTI","Tiguan","Atlas","Taos"],
+      "Volvo": ["S60","S90","XC40","XC60","XC90","V60","V90"]
+    };
+
+    const options = {
+      useCases: [
+        { value: "family", label: "Family", icon: icons.users },
+        { value: "commute", label: "Commute", icon: icons.home },
+        { value: "fun", label: "Fun", icon: icons.sparkles },
+        { value: "work", label: "Work", icon: icons.briefcase },
+      ],
+      bodyTypes: [
+        { value: "suv", label: "SUV", icon: icons.mountain },
+        { value: "sedan", label: "Sedan", icon: icons.car },
+        { value: "hatchback", label: "Hatchback", icon: icons.car },
+        { value: "truck", label: "Truck", icon: icons.briefcase },
+      ],
+      transmissions: [
+        { value: "auto", label: "Auto", icon: icons.settings },
+        { value: "manual", label: "Manual", icon: icons.settings },
+        { value: "cvt", label: "CVT", icon: icons.settings },
+        { value: "other", label: "Other", icon: icons.settings },
+      ],
+      drivetrains: [
+        { value: "4x4", label: "4x4", icon: icons.settings },
+        { value: "awd", label: "AWD", icon: icons.settings },
+        { value: "fwd", label: "FWD", icon: icons.settings },
+        { value: "rwd", label: "RWD", icon: icons.settings },
+      ],
+      colors: [
+        { value: "white", label: "White", swatch: "#ffffff" },
+        { value: "black", label: "Black", swatch: "#0b0b0b" },
+        { value: "blue", label: "Blue", swatch: "#2563eb" },
+        { value: "green", label: "Green", swatch: "#16a34a" },
+        { value: "red", label: "Red", swatch: "#dc2626" },
+        { value: "grey", label: "Grey", swatch: "#a1a1aa" },
+        { value: "yellow", label: "Yellow", swatch: "#f59e0b" },
+        { value: "other", label: "Other", swatch: "#8b5cf6" },
+      ],
+      interior: [
+        { value: "leather", label: "Leather", icon: icons.sofa },
+        { value: "cloth", label: "Cloth", icon: icons.sofa },
+      ],
+      addons: [
+        { value: "blind_spot", label: "Blind spot", icon: icons.radar },
+        { value: "heated_seats", label: "Heated seats", icon: icons.flame },
+        { value: "remote_start", label: "Remote start", icon: icons.shield },
+        { value: "lane_assist", label: "Lane assist", icon: icons.lanes },
+        { value: "sunroof", label: "Sunroof", icon: icons.sun },
+        { value: "wheel_heater", label: "Steering wheel heater", icon: icons.wheel },
+      ],
+    };
+
+    // State
+    const state = {
+      vehicleStep: 0,
+      creditStep: 0,
+      vehicle: {
+        firstName: "", lastName: "", phone: "", email: "",
+        useCases: [], bodyTypes: [], make: "", model: "",
+        yearMin: 2010, yearMax: THIS_YEAR,
+        mileMin: 0, mileMax: 300000,
+        budgetMin: 5000, budgetMax: 100000,
+        transmissions: [], drivetrains: [],
+        colors: [], interior: [], addons: [],
+        notes: "",
+      },
+      credit: {
+        firstName:"", lastName:"", phone:"", email:"",
+        dob:"", monthlyBudget:"",
+        address:"", city:"", prov:"", postal:"",
+        employer:"", position:"", incomeMonthly:"", jobLen:"",
+        vehicleInterest:"", downPayment:"", tradeIn:"", cosigner:"",
+        authDate:"", signature:"", consent:false, notes:""
+      }
+    };
+
+    // DOM
+    const errorBox = document.getElementById('errorBox');
+    const stepLabel = document.getElementById('stepLabel');
+    const pctLabel = document.getElementById('pctLabel');
+    const progressBar = document.getElementById('progressBar');
+    const dots = document.getElementById('dots');
+    const appTitle = document.getElementById('appTitle');
+    const appSub = document.getElementById('appSub');
+
+    const allScreens = Array.from(document.querySelectorAll('.screen'));
+
+    const vehicleScreens = allScreens.filter(s => s.dataset.mode === "vehicle");
+    const creditScreens  = allScreens.filter(s => s.dataset.mode === "credit");
+    const landingScreen  = allScreens.find(s => s.dataset.mode === "landing");
+
+    const VEH_TOTAL = vehicleScreens.length; // 10
+    const CREDIT_TOTAL = creditScreens.length; // 6 (incl thanks)
+
+    function setError(msg){
+      if(!msg){ errorBox.style.display='none'; errorBox.textContent=''; }
+      else { errorBox.style.display='block'; errorBox.textContent=msg; }
+    }
+    function fmt(n){ return Number(n).toLocaleString(undefined); }
+
+    function renderDots(total, activeIndex){
+      dots.innerHTML = "";
+      const count = Math.max(1, total);
+      for(let i=0;i<count;i++){
+        const d=document.createElement('div');
+        d.className='dot';
+        d.classList.toggle('done', i < activeIndex);
+        d.classList.toggle('active', i === activeIndex);
+        dots.appendChild(d);
+      }
+    }
+
+    function renderHeader(){
+      if(mode === "landing"){
+        appTitle.textContent = "Shift Auto Group";
+        appSub.textContent = "Choose an option";
+        stepLabel.textContent = "Step 1 of 1";
+        pctLabel.textContent = "0%";
+        progressBar.style.width = "0%";
+        renderDots(1,0);
+        return;
+      }
+
+      if(mode === "vehicle"){
+        appTitle.textContent = "Vehicle Finder";
+        appSub.textContent = "Multi-step wizard";
+        const step = state.vehicleStep;
+        const pct = Math.round(((step + 1) / VEH_TOTAL) * 100);
+        stepLabel.textContent = `Step ${step + 1} of ${VEH_TOTAL}`;
+        pctLabel.textContent = `${pct}%`;
+        progressBar.style.width = `${pct}%`;
+        renderDots(VEH_TOTAL, step);
+        return;
+      }
+
+      if(mode === "credit"){
+        appTitle.textContent = "Credit Pre-Approval";
+        appSub.textContent = "Multi-step wizard";
+        const step = state.creditStep;
+        const visibleTotal = 5; // only steps 0..4 are the wizard, step 5 is thank you
+        const pct = step >= 5 ? 100 : Math.round(((step + 1) / visibleTotal) * 100);
+        stepLabel.textContent = step >= 5 ? `Done` : `Step ${step + 1} of ${visibleTotal}`;
+        pctLabel.textContent = `${pct}%`;
+        progressBar.style.width = `${pct}%`;
+        renderDots(visibleTotal, Math.min(step, visibleTotal-1));
+        return;
+      }
+    }
+
+    function show(modeToShow, stepIndex=0){
+      mode = modeToShow;
+
+      setError("");
+      allScreens.forEach(s=>s.classList.remove('active'));
+
+      if(mode === "landing"){
+        landingScreen.classList.add('active');
+        // set URL without forcing reload
+        url.searchParams.delete("mode");
+        history.replaceState({}, "", url.toString());
+      }
+
+      if(mode === "vehicle"){
+        state.vehicleStep = Math.max(0, Math.min(VEH_TOTAL - 1, stepIndex));
+        const target = vehicleScreens.find(s => Number(s.dataset.step) === state.vehicleStep);
+        if(target) target.classList.add('active');
+        url.searchParams.set("mode","vehicle");
+        history.replaceState({}, "", url.toString());
+      }
+
+      if(mode === "credit"){
+        state.creditStep = Math.max(0, Math.min(CREDIT_TOTAL - 1, stepIndex));
+        const target = creditScreens.find(s => Number(s.dataset.step) === state.creditStep);
+        if(target) target.classList.add('active');
+        url.searchParams.set("mode","credit");
+        history.replaceState({}, "", url.toString());
+      }
+
+      renderHeader();
+      updateAllNavStates();
+    }
+
+    // =============================
+    // LANDING UI
+    // =============================
+    (function buildLanding(){
+      const root = document.getElementById("landingGrid");
+      const cards = [
+        {
+          id:"startVehicle",
+          label:"Find a vehicle",
+          sub:"Answer a few questions and we’ll match you",
+          icon: icons.car,
+          onClick: ()=> show("vehicle", 0),
+        },
+        {
+          id:"startCredit",
+          label:"Credit Pre-Approval",
+          sub:"Soft check — won’t affect your score",
+          icon: icons.shield,
+          onClick: ()=> show("credit", 0),
+        }
+      ];
+
+      root.innerHTML = "";
+      cards.forEach(c=>{
+        const el = document.createElement("div");
+        el.className = "opt";
+        el.tabIndex = 0;
+        el.setAttribute("role","button");
+        el.innerHTML = `
+          <div class="icon" aria-hidden="true">${c.icon()}</div>
+          <div>
+            <div class="label">${c.label}</div>
+            <div class="sub">${c.sub}</div>
+          </div>
+          <div class="check" aria-hidden="true">→</div>
+        `;
+        el.addEventListener("click", c.onClick);
+        el.addEventListener("keydown", (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); c.onClick(); }});
+        root.appendChild(el);
+      });
+    })();
+
+    // =============================
+    // VEHICLE FLOW (your logic, mostly unchanged)
+    // =============================
+    function toggleMulti(key,value){
+      const arr = state.vehicle[key];
+      const idx = arr.indexOf(value);
+      if(idx >= 0) arr.splice(idx,1); else arr.push(value);
+      updateAllNavStates();
+    }
+
+    function canProceedVehicle(step){
+      const f = state.vehicle;
+      switch(step){
+        case 0: return !!f.firstName.trim() && !!f.lastName.trim() && !!f.phone.trim() && !!f.email.trim();
+        case 1: return f.useCases.length > 0;
+        case 2: return f.bodyTypes.length > 0;
+        case 3: return !!f.make && !!f.model;
+        case 4: return true;
+        case 5: return f.transmissions.length > 0 && f.drivetrains.length > 0;
+        case 6: return f.colors.length > 0 && f.interior.length > 0;
+        case 7: return f.addons.length > 0;
+        case 8: return true;
+        default: return true;
+      }
+    }
+
+    function nextVehicle(){
+      const step = state.vehicleStep;
+      if(!canProceedVehicle(step)){ setError("Please, choose at least one"); return; }
+      show("vehicle", step + 1);
+    }
+    function prevVehicle(){
+      show("vehicle", state.vehicleStep - 1);
+    }
+
+    function setNextButtonState(btn, ok){
+      if(!btn) return;
+      btn.disabled = !ok;
+      btn.classList.toggle('ready', ok);
+    }
+
+    function updateAllNavStates(){
+      // vehicle
+      setNextButtonState(document.getElementById('nextBtn0'), mode==="vehicle" && canProceedVehicle(0));
+      setNextButtonState(document.getElementById('nextBtn1'), mode==="vehicle" && canProceedVehicle(1));
+      setNextButtonState(document.getElementById('nextBtn2'), mode==="vehicle" && canProceedVehicle(2));
+      setNextButtonState(document.getElementById('nextBtn3'), mode==="vehicle" && canProceedVehicle(3));
+      setNextButtonState(document.getElementById('nextBtn4'), true);
+      setNextButtonState(document.getElementById('nextBtn5'), mode==="vehicle" && canProceedVehicle(5));
+      setNextButtonState(document.getElementById('nextBtn6'), mode==="vehicle" && canProceedVehicle(6));
+      setNextButtonState(document.getElementById('nextBtn7'), mode==="vehicle" && canProceedVehicle(7));
+    }
+
+    function buildOptionGrid(containerId, key, list){
+      const root = document.getElementById(containerId);
+      root.innerHTML = '';
+      list.forEach(opt=>{
+        const el = document.createElement('div');
+        el.className='opt';
+        el.tabIndex=0;
+        el.setAttribute('role','button');
+        el.setAttribute('aria-pressed','false');
+
+        el.innerHTML = `
+          <div class="icon" aria-hidden="true">${opt.icon ? opt.icon() : ''}</div>
+          <div>
+            <div class="label">${opt.label}</div>
+            ${opt.sub ? `<div class="sub">${opt.sub}</div>` : ''}
+          </div>
+          <div class="check" aria-hidden="true">✓</div>
+        `;
+
+        function sync(){
+          const on = state.vehicle[key].includes(opt.value);
+          el.classList.toggle('on', on);
+          el.setAttribute('aria-pressed', String(on));
+        }
+
+        el.addEventListener('click', ()=>{ toggleMulti(key,opt.value); sync(); });
+        el.addEventListener('keydown', (e)=>{
+          if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggleMulti(key,opt.value); sync(); }
+        });
+
+        sync();
+        root.appendChild(el);
+      });
+    }
+
+    // Screen 1 bindings (vehicle)
+    const firstName = document.getElementById('firstName');
+    const lastName  = document.getElementById('lastName');
+    const phone     = document.getElementById('phone');
+    const email     = document.getElementById('email');
+    const previewName = document.getElementById('previewName');
+    const previewMeta = document.getElementById('previewMeta');
+
+    function syncContact(){
+      state.vehicle.firstName = firstName.value;
+      state.vehicle.lastName  = lastName.value;
+      state.vehicle.phone     = phone.value;
+      state.vehicle.email     = email.value;
+      previewName.textContent = `${state.vehicle.firstName || 'First'} ${state.vehicle.lastName || 'Last'}`.trim();
+      previewMeta.textContent = `${state.vehicle.phone || 'Phone'} • ${state.vehicle.email || 'Email'}`;
+      updateAllNavStates();
+    }
+    [firstName,lastName,phone,email].forEach(el=>el.addEventListener('input', syncContact));
+    document.getElementById('nextBtn0').addEventListener('click', ()=>nextVehicle());
+
+    // Vehicle Screen 2/3
+    buildOptionGrid('useCaseGrid','useCases',options.useCases);
+    buildOptionGrid('bodyTypeGrid','bodyTypes',options.bodyTypes);
+    document.getElementById('prevBtn1').addEventListener('click', ()=>prevVehicle());
+    document.getElementById('nextBtn1').addEventListener('click', ()=>nextVehicle());
+    document.getElementById('prevBtn2').addEventListener('click', ()=>prevVehicle());
+    document.getElementById('nextBtn2').addEventListener('click', ()=>nextVehicle());
+
+    // Screen 4 make/model
+    const makeSel  = document.getElementById('make');
+    const modelSel = document.getElementById('model');
+
+    function populateMakes(){
+      makeSel.innerHTML = '<option value="">Choose a make</option>';
+      Object.keys(MAKE_MODEL).sort((a,b)=>a.localeCompare(b)).forEach(make=>{
+        const opt = document.createElement('option');
+        opt.value = make; opt.textContent = make;
+        makeSel.appendChild(opt);
+      });
+    }
+    function populateModelsFor(make){
+      modelSel.innerHTML = '';
+      const first = document.createElement('option');
+      first.value = '';
+      first.textContent = make ? 'Choose a model' : 'Select make first';
+      modelSel.appendChild(first);
+
+      if(!make){ modelSel.disabled = true; return; }
+      modelSel.disabled = false;
+
+      (MAKE_MODEL[make] || []).forEach(model=>{
+        const opt = document.createElement('option');
+        opt.value = model; opt.textContent = model;
+        modelSel.appendChild(opt);
+      });
+    }
+    populateMakes();
+    populateModelsFor('');
+
+    makeSel.addEventListener('change', ()=>{
+      state.vehicle.make = makeSel.value;
+      state.vehicle.model = '';
+      populateModelsFor(state.vehicle.make);
+      modelSel.value = '';
+      updateAllNavStates();
+    });
+    modelSel.addEventListener('change', ()=>{
+      state.vehicle.model = modelSel.value;
+      updateAllNavStates();
+    });
+    document.getElementById('prevBtn3').addEventListener('click', ()=>prevVehicle());
+    document.getElementById('nextBtn3').addEventListener('click', ()=>nextVehicle());
+
+    // Screen 5 dual ranges
+    const yearMin = document.getElementById('yearMin');
+    const yearMax = document.getElementById('yearMax');
+    const yearVal = document.getElementById('yearVal');
+    const yearFill = document.getElementById('yearFill');
+
+    const mileMin = document.getElementById('mileMin');
+    const mileMax = document.getElementById('mileMax');
+    const mileVal = document.getElementById('mileVal');
+    const mileFill = document.getElementById('mileFill');
+
+    const budgetMin = document.getElementById('budgetMin');
+    const budgetMax = document.getElementById('budgetMax');
+    const budgetVal = document.getElementById('budgetVal');
+    const budgetFill = document.getElementById('budgetFill');
+
+    yearMin.max = String(THIS_YEAR);
+    yearMax.max = String(THIS_YEAR);
+    state.vehicle.yearMax = THIS_YEAR;
+
+    yearMin.value = String(state.vehicle.yearMin);
+    yearMax.value = String(state.vehicle.yearMax);
+    mileMin.value = String(state.vehicle.mileMin);
+    mileMax.value = String(state.vehicle.mileMax);
+    budgetMin.value = String(state.vehicle.budgetMin);
+    budgetMax.value = String(state.vehicle.budgetMax);
+
+    function clampPair(minEl, maxEl, minKey, maxKey){
+      let a = Number(minEl.value);
+      let b = Number(maxEl.value);
+      if(a > b){
+        const t = a; a = b; b = t;
+        minEl.value = String(a);
+        maxEl.value = String(b);
+      }
+      state.vehicle[minKey] = a;
+      state.vehicle[maxKey] = b;
+    }
+
+    function setFill(fillEl, minEl, maxEl){
+      const min = Number(minEl.min);
+      const max = Number(minEl.max);
+      const a = Number(minEl.value);
+      const b = Number(maxEl.value);
+      const leftPct  = ((a - min) / (max - min)) * 100;
+      const rightPct = ((b - min) / (max - min)) * 100;
+      fillEl.style.left = `${leftPct}%`;
+      fillEl.style.width = `${Math.max(0, rightPct - leftPct)}%`;
+    }
+
+    function syncRanges(){
+      clampPair(yearMin, yearMax, 'yearMin','yearMax');
+      clampPair(mileMin, mileMax, 'mileMin','mileMax');
+      clampPair(budgetMin, budgetMax, 'budgetMin','budgetMax');
+
+      yearVal.textContent = `${state.vehicle.yearMin} – ${state.vehicle.yearMax}`;
+      mileVal.textContent = `${fmt(state.vehicle.mileMin)} – ${fmt(state.vehicle.mileMax)} km`;
+      budgetVal.textContent = `$${fmt(state.vehicle.budgetMin)} – $${fmt(state.vehicle.budgetMax)}`;
+
+      setFill(yearFill, yearMin, yearMax);
+      setFill(mileFill, mileMin, mileMax);
+      setFill(budgetFill, budgetMin, budgetMax);
+    }
+
+    [yearMin,yearMax,mileMin,mileMax,budgetMin,budgetMax].forEach(el=>el.addEventListener('input', syncRanges));
+    syncRanges();
+
+    document.getElementById('prevBtn4').addEventListener('click', ()=>prevVehicle());
+    document.getElementById('nextBtn4').addEventListener('click', ()=>nextVehicle());
+
+    // Screen 6
+    buildOptionGrid('transGrid','transmissions',options.transmissions);
+    buildOptionGrid('driveGrid','drivetrains',options.drivetrains);
+    document.getElementById('prevBtn5').addEventListener('click', ()=>prevVehicle());
+    document.getElementById('nextBtn5').addEventListener('click', ()=>nextVehicle());
+
+    // Screen 7 colors + interior
+    (function buildColors(){
+      const root = document.getElementById('colorGrid');
+      root.innerHTML = '';
+      options.colors.forEach(opt=>{
+        const el = document.createElement('div');
+        el.className='opt';
+        el.tabIndex=0;
+        el.setAttribute('role','button');
+        el.innerHTML = `
+          <div class="icon" aria-hidden="true"><span class="colorDot" style="background:${opt.swatch}"></span></div>
+          <div><div class="label">${opt.label}</div></div>
+          <div class="check" aria-hidden="true">✓</div>
+        `;
+        function sync(){
+          const on = state.vehicle.colors.includes(opt.value);
+          el.classList.toggle('on', on);
+          el.setAttribute('aria-pressed', String(on));
+        }
+        el.addEventListener('click', ()=>{ toggleMulti('colors', opt.value); sync(); });
+        el.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggleMulti('colors', opt.value); sync(); }});
+        sync();
+        root.appendChild(el);
+      });
+    })();
+
+    buildOptionGrid('interiorGrid','interior',options.interior);
+    document.getElementById('prevBtn6').addEventListener('click', ()=>prevVehicle());
+    document.getElementById('nextBtn6').addEventListener('click', ()=>nextVehicle());
+
+    // Screen 8
+    buildOptionGrid('addonGrid','addons',options.addons);
+    document.getElementById('prevBtn7').addEventListener('click', ()=>prevVehicle());
+    document.getElementById('nextBtn7').addEventListener('click', ()=>nextVehicle());
+
+    // Screen 9 notes
+    const notes = document.getElementById('notes');
+    notes.addEventListener('input', ()=>{ state.vehicle.notes = notes.value; });
+
+    document.getElementById('prevBtn8').addEventListener('click', ()=>prevVehicle());
+
+    // Summary on vehicle thanks
+    const summaryText = document.getElementById('summaryText');
+    function list(arr){ return (arr && arr.length) ? arr.join(", ") : "—"; }
+    function buildVehicleSummary(){
+      const f = state.vehicle;
+      return [
+        `Contact`,
+        `- Name: ${f.firstName} ${f.lastName}`.trim(),
+        `- Phone: ${f.phone}`,
+        `- Email: ${f.email}`,
+        ``,
+        `Preferences`,
+        `- Use case: ${list(f.useCases)}`,
+        `- Body style: ${list(f.bodyTypes)}`,
+        `- Make/Model: ${f.make || "—"}${f.model ? " • " + f.model : ""}`,
+        `- Year: ${f.yearMin} – ${f.yearMax}`,
+        `- Mileage: ${fmt(f.mileMin)} – ${fmt(f.mileMax)} km`,
+        `- Budget: $${fmt(f.budgetMin)} – $${fmt(f.budgetMax)}`,
+        `- Transmission: ${list(f.transmissions)}`,
+        `- Drivetrain: ${list(f.drivetrains)}`,
+        `- Exterior color: ${list(f.colors)}`,
+        `- Interior: ${list(f.interior)}`,
+        `- Additional options: ${list(f.addons)}`,
+        ``,
+        `Notes`,
+        `${f.notes || "—"}`
+      ].join("\n");
+    }
+
+    async function sendToGoogle(payload){
+      if(!GOOGLE_WEB_APP_URL || GOOGLE_WEB_APP_URL.includes("PASTE_")) return;
+      await fetch(GOOGLE_WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify(payload),
+      });
+    }
+
+    document.getElementById('submitBtn').addEventListener('click', async ()=>{
+      summaryText.textContent = buildVehicleSummary();
+      // Save contact to sessionStorage so credit flow can prefill
+      try{
+        sessionStorage.setItem("lead_contact", JSON.stringify({
+          firstName: state.vehicle.firstName,
+          lastName: state.vehicle.lastName,
+          phone: state.vehicle.phone,
+          email: state.vehicle.email
+        }));
+      }catch(e){}
+
+      show("vehicle", 9);
+
+      try{
+        await sendToGoogle({ type:"vehicle_finder", ...JSON.parse(JSON.stringify(state.vehicle)) });
+      } catch(e){
+        console.error("Failed to send lead", e);
+      }
+    });
+
+    // Vehicle restart
+    document.getElementById('restartBtn').addEventListener('click', ()=>{
+      state.vehicle = {
+        firstName: "", lastName: "", phone: "", email: "",
+        useCases: [], bodyTypes: [], make: "", model: "",
+        yearMin: 2010, yearMax: THIS_YEAR,
+        mileMin: 0, mileMax: 300000,
+        budgetMin: 5000, budgetMax: 100000,
+        transmissions: [], drivetrains: [],
+        colors: [], interior: [], addons: [],
+        notes: "",
+      };
+
+      firstName.value=""; lastName.value=""; phone.value=""; email.value="";
+      notes.value="";
+
+      makeSel.value="";
+      populateModelsFor("");
+      modelSel.value="";
+      syncRanges();
+
+      buildOptionGrid('useCaseGrid','useCases',options.useCases);
+      buildOptionGrid('bodyTypeGrid','bodyTypes',options.bodyTypes);
+      buildOptionGrid('transGrid','transmissions',options.transmissions);
+      buildOptionGrid('driveGrid','drivetrains',options.drivetrains);
+      buildOptionGrid('interiorGrid','interior',options.interior);
+      buildOptionGrid('addonGrid','addons',options.addons);
+
+      // rebuild colors
+      (function rebuildColors(){
+        const root = document.getElementById('colorGrid');
+        root.innerHTML = '';
+        options.colors.forEach(opt=>{
+          const el = document.createElement('div');
+          el.className='opt';
+          el.tabIndex=0;
+          el.setAttribute('role','button');
+          el.innerHTML = `
+            <div class="icon" aria-hidden="true"><span class="colorDot" style="background:${opt.swatch}"></span></div>
+            <div><div class="label">${opt.label}</div></div>
+            <div class="check" aria-hidden="true">✓</div>
+          `;
+          function sync(){
+            const on = state.vehicle.colors.includes(opt.value);
+            el.classList.toggle('on', on);
+            el.setAttribute('aria-pressed', String(on));
+          }
+          el.addEventListener('click', ()=>{ toggleMulti('colors', opt.value); sync(); });
+          el.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggleMulti('colors', opt.value); sync(); }});
+          sync();
+          root.appendChild(el);
+        });
+      })();
+
+      syncContact();
+      show("landing", 0);
+    });
+
+    // Button on vehicle thank you -> credit
+    document.getElementById("goCreditBtn").addEventListener("click", ()=>{
+      // prefill credit from sessionStorage
+      prefillCreditFromSession();
+      show("credit", 0);
+    });
+
+    // =============================
+    // CREDIT FLOW
+    // =============================
+    const cFirst = document.getElementById("cFirst");
+    const cLast  = document.getElementById("cLast");
+    const cPhone = document.getElementById("cPhone");
+    const cEmail = document.getElementById("cEmail");
+    const cDob   = document.getElementById("cDob");
+    const cBudget= document.getElementById("cBudget");
+
+    const cAddr  = document.getElementById("cAddr");
+    const cCity  = document.getElementById("cCity");
+    const cProv  = document.getElementById("cProv");
+    const cPostal= document.getElementById("cPostal");
+
+    const cEmployer = document.getElementById("cEmployer");
+    const cPosition = document.getElementById("cPosition");
+    const cIncome   = document.getElementById("cIncome");
+    const cJobLen   = document.getElementById("cJobLen");
+
+    const cVehicle  = document.getElementById("cVehicle");
+    const cDown     = document.getElementById("cDown");
+    const cTrade    = document.getElementById("cTrade");
+    const cCosigner = document.getElementById("cCosigner");
+
+    const cAuthDate = document.getElementById("cAuthDate");
+    const cSign     = document.getElementById("cSign");
+    const cConsent  = document.getElementById("cConsent");
+    const cNotes    = document.getElementById("cNotes");
+
+    const creditSummaryText = document.getElementById("creditSummaryText");
+
+    function syncCreditState(){
+      state.credit.firstName = cFirst.value;
+      state.credit.lastName  = cLast.value;
+      state.credit.phone     = cPhone.value;
+      state.credit.email     = cEmail.value;
+      state.credit.dob       = cDob.value;
+      state.credit.monthlyBudget = cBudget.value;
+
+      state.credit.address = cAddr.value;
+      state.credit.city    = cCity.value;
+      state.credit.prov    = cProv.value;
+      state.credit.postal  = cPostal.value;
+
+      state.credit.employer = cEmployer.value;
+      state.credit.position = cPosition.value;
+      state.credit.incomeMonthly = cIncome.value;
+      state.credit.jobLen = cJobLen.value;
+
+      state.credit.vehicleInterest = cVehicle.value;
+      state.credit.downPayment = cDown.value;
+      state.credit.tradeIn = cTrade.value;
+      state.credit.cosigner = cCosigner.value;
+
+      state.credit.authDate = cAuthDate.value;
+      state.credit.signature = cSign.value;
+      state.credit.consent = !!cConsent.checked;
+      state.credit.notes = cNotes.value;
+    }
+
+    [cFirst,cLast,cPhone,cEmail,cDob,cBudget,cAddr,cCity,cProv,cPostal,cEmployer,cPosition,cIncome,cJobLen,cVehicle,cDown,cTrade,cCosigner,cAuthDate,cSign,cConsent,cNotes]
+      .forEach(el => el.addEventListener("input", syncCreditState));
+
+    function creditValid(step){
+      syncCreditState();
+      const c = state.credit;
+
+      // basic: require name + (phone or email)
+      const contactOk = (!!c.phone.trim() || !!c.email.trim());
+      if(step === 0) return !!c.firstName.trim() && !!c.lastName.trim() && contactOk && !!c.dob;
+      if(step === 1) return !!c.address.trim() && !!c.city.trim() && !!c.prov.trim() && !!c.postal.trim();
+      if(step === 2) return !!c.employer.trim() && !!c.position.trim() && !!c.incomeMonthly.trim();
+      if(step === 3) return true; // optional
+      if(step === 4) return !!c.authDate && !!c.signature.trim() && c.consent;
+      return true;
+    }
+
+    function nextCredit(){
+      const step = state.creditStep;
+      if(!creditValid(step)){
+        setError("Please fill all required fields");
+        return;
+      }
+      show("credit", step + 1);
+    }
+    function prevCredit(){
+      show("credit", state.creditStep - 1);
+    }
+
+    document.getElementById("creditBack0").addEventListener("click", ()=> show("landing",0));
+    document.getElementById("creditNext0").addEventListener("click", ()=> nextCredit());
+    document.getElementById("creditPrev1").addEventListener("click", ()=> prevCredit());
+    document.getElementById("creditNext1").addEventListener("click", ()=> nextCredit());
+    document.getElementById("creditPrev2").addEventListener("click", ()=> prevCredit());
+    document.getElementById("creditNext2").addEventListener("click", ()=> nextCredit());
+    document.getElementById("creditPrev3").addEventListener("click", ()=> prevCredit());
+    document.getElementById("creditNext3").addEventListener("click", ()=> nextCredit());
+    document.getElementById("creditPrev4").addEventListener("click", ()=> prevCredit());
+
+    function buildCreditSummary(){
+      const c = state.credit;
+      return [
+        `Credit Pre-Approval`,
+        `- Name: ${c.firstName} ${c.lastName}`.trim(),
+        `- Phone: ${c.phone || "—"}`,
+        `- Email: ${c.email || "—"}`,
+        `- DOB: ${c.dob || "—"}`,
+        ``,
+        `Address`,
+        `- ${c.address}`,
+        `- ${c.city}, ${c.prov} ${c.postal}`,
+        ``,
+        `Employment`,
+        `- Employer: ${c.employer}`,
+        `- Position: ${c.position}`,
+        `- Income: ${c.incomeMonthly} / month`,
+        ``,
+        `Vehicle (optional)`,
+        `- Vehicle: ${c.vehicleInterest || "—"}`,
+        `- Down: ${c.downPayment || "—"}`,
+        `- Trade: ${c.tradeIn || "—"}`,
+        `- Co-signer: ${c.cosigner || "—"}`,
+        ``,
+        `Notes`,
+        `${c.notes || "—"}`
+      ].join("\n");
+    }
+
+    async function submitCredit(){
+      if(!creditValid(4)){
+        setError("Please fill all required fields");
+        return;
+      }
+
+      creditSummaryText.textContent = buildCreditSummary();
+      show("credit", 5);
+
+      try{
+        await sendToGoogle({ type:"credit_preapproval", ...JSON.parse(JSON.stringify(state.credit)) });
+      }catch(e){
+        console.error("Failed to send credit lead", e);
+      }
+    }
+
+    document.getElementById("creditSubmit").addEventListener("click", submitCredit);
+
+    document.getElementById("creditRestart").addEventListener("click", ()=>{
+      state.credit = {
+        firstName:"", lastName:"", phone:"", email:"",
+        dob:"", monthlyBudget:"",
+        address:"", city:"", prov:"", postal:"",
+        employer:"", position:"", incomeMonthly:"", jobLen:"",
+        vehicleInterest:"", downPayment:"", tradeIn:"", cosigner:"",
+        authDate:"", signature:"", consent:false, notes:""
+      };
+      cFirst.value=""; cLast.value=""; cPhone.value=""; cEmail.value="";
+      cDob.value=""; cBudget.value="";
+      cAddr.value=""; cCity.value=""; cProv.value=""; cPostal.value="";
+      cEmployer.value=""; cPosition.value=""; cIncome.value=""; cJobLen.value="";
+      cVehicle.value=""; cDown.value=""; cTrade.value=""; cCosigner.value="";
+      cAuthDate.value=""; cSign.value=""; cConsent.checked=false; cNotes.value="";
+      syncCreditState();
+      show("credit", 0);
+    });
+
+    document.getElementById("backToLanding").addEventListener("click", ()=>{
+      show("landing",0);
+    });
+
+    function prefillCreditFromSession(){
+      try{
+        const raw = sessionStorage.getItem("lead_contact");
+        if(!raw) return;
+        const x = JSON.parse(raw);
+        if(x.firstName && !cFirst.value) cFirst.value = x.firstName;
+        if(x.lastName && !cLast.value) cLast.value = x.lastName;
+        if(x.phone && !cPhone.value) cPhone.value = x.phone;
+        if(x.email && !cEmail.value) cEmail.value = x.email;
+        syncCreditState();
+      }catch(e){}
+    }
+
+    // =============================
+    // INIT
+    // =============================
+    syncContact();
+    updateAllNavStates();
+    renderHeader();
+
+    // If direct link to credit, prefill from session and open credit
+    if(mode === "credit"){
+      prefillCreditFromSession();
+      show("credit", 0);
+    } else if(mode === "vehicle"){
+      show("vehicle", 0);
+    } else {
+      show("landing", 0);
+    }
+  </script>
+</body>
+</html>
